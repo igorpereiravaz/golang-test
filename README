@@ -1,0 +1,127 @@
+# Golang Test - API REST de Colaboradores e Departamentos
+
+## Como rodar o projeto com Docker + PostgreSQL
+
+1. **Clone o repositório:**
+   ```sh
+   git clone https://github.com/SEU_USUARIO/golang-test.git
+   cd golang-test
+   ```
+
+2. **Suba o ambiente com Docker Compose:**
+   ```sh
+   docker-compose up --build
+   ```
+   Isso irá subir o app e o banco PostgreSQL.
+
+---
+
+## Como executar migrations com Flyway
+
+1. **Flyway já está configurado no docker-compose.**
+2. Para rodar manualmente:
+   ```sh
+   docker-compose exec flyway flyway migrate
+   ```
+   Ou, se preferir, configure o Flyway CLI localmente e execute:
+   ```sh
+   flyway -url=jdbc:postgresql://localhost:5432/golang_test -user=postgres -password=postgres migrate
+   ```
+
+---
+
+## Como acessar a documentação Swagger
+
+- Após subir o projeto, acesse:
+  ```
+  http://localhost:9000/docs/index.html
+  ```
+- A interface Swagger estará disponível para testar todos os endpoints.
+
+---
+
+## Exemplos de requests
+
+### Criar colaborador
+
+```sh
+curl -X POST http://localhost:9000/api/v1/collaborator \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "João Silva",
+    "cpf": "12345678901",
+    "rg": "MG123456",
+    "department_id": "ID_DO_DEPARTAMENTO"
+  }'
+```
+
+### Listar colaboradores com filtro
+
+```sh
+curl -X POST http://localhost:9000/api/v1/collaborator/list \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "João",
+    "cpf": "12345678901",
+    "department_id": "ID_DO_DEPARTAMENTO",
+    "page": 1,
+    "page_size": 10
+  }'
+```
+
+### Criar departamento
+
+```sh
+curl -X POST http://localhost:9000/api/v1/department \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Financeiro"
+  }'
+```
+
+### Listar departamentos
+
+```sh
+curl -X POST http://localhost:9000/api/v1/department/list \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Financeiro",
+    "manager_name": "João",
+    "page": 1,
+    "page_size": 10
+  }'
+```
+
+### Consultar colaboradores subordinados a um gerente
+
+```sh
+curl -X GET http://localhost:9000/api/v1/manager/{id}/collaborators
+```
+
+---
+
+## Regras de Negócio
+
+- Ao subir a aplicação, é criado automaticamente o Departamento Default (RH) e um Admin temporário.
+- Todo departamento criado tem, por padrão, o Admin temporário como gerente.
+- Se um colaborador gerente for deletado, o gerente temporário assume o departamento.
+
+---
+
+## Métricas e Monitoramento
+
+- O projeto expõe métricas Prometheus em:
+  ```
+  http://localhost:9000/metrics
+  ```
+- Essas métricas permitem monitorar a saúde, uso de recursos e performance da aplicação Go (memória, goroutines, CPU, etc).
+- Para métricas HTTP detalhadas (requisições, latência por endpoint), basta adicionar o middleware [gin-prometheus](https://github.com/zsais/go-gin-prometheus) ao projeto.
+- O endpoint `/metrics` pode ser integrado facilmente ao Prometheus para coleta e visualização dos dados.
+
+---
+
+## Observações
+
+- As migrations são executadas automaticamente ao subir o ambiente.
+- O Swagger está acessível em `/docs/index.html`.
+- Os exemplos acima podem ser usados no Postman ou Insomnia.

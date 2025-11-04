@@ -1,0 +1,532 @@
+definitions:
+  domain.Collaborator:
+    properties:
+      cpf:
+        type: string
+      department:
+        $ref: '#/definitions/domain.Department'
+      department_id:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      rg:
+        maxLength: 15
+        minLength: 5
+        type: string
+    required:
+    - cpf
+    - department_id
+    - name
+    type: object
+  domain.CollaboratorFilter:
+    properties:
+      cpf:
+        type: string
+      departmentID:
+        type: string
+      name:
+        type: string
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      rg:
+        type: string
+    type: object
+  domain.CollaboratorRequest:
+    properties:
+      cpf:
+        type: string
+      department_id:
+        type: string
+      name:
+        type: string
+      rg:
+        type: string
+    required:
+    - cpf
+    - department_id
+    - name
+    type: object
+  domain.CollaboratorResponse:
+    properties:
+      cpf:
+        type: string
+      department_id:
+        type: string
+      id:
+        type: string
+      manager_name:
+        type: string
+      name:
+        type: string
+      rg:
+        type: string
+    type: object
+  domain.Department:
+    properties:
+      id:
+        type: string
+      manager:
+        $ref: '#/definitions/domain.Collaborator'
+      manager_id:
+        type: string
+      name:
+        type: string
+      parent_department:
+        $ref: '#/definitions/domain.Department'
+      parent_department_id:
+        type: string
+      subdepartments:
+        items:
+          $ref: '#/definitions/domain.Department'
+        type: array
+    type: object
+  domain.DepartmentFilter:
+    properties:
+      manager_name:
+        type: string
+      name:
+        type: string
+      page:
+        type: integer
+      page_size:
+        type: integer
+      parent_department_id:
+        type: string
+    type: object
+  domain.DepartmentRequest:
+    properties:
+      manager_id:
+        type: string
+      name:
+        type: string
+      parent_department_id:
+        type: string
+    required:
+    - name
+    type: object
+info:
+  contact: {}
+paths:
+  /collaborators:
+    post:
+      consumes:
+      - application/json
+      description: Create a new collaborator with the provided information
+      parameters:
+      - description: Collaborator to create
+        in: body
+        name: collaborator
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CollaboratorRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Collaborator created successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid request payload
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Department not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: CPF or RG already exists
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new collaborator
+      tags:
+      - collaborators
+  /collaborators/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a collaborator by their ID
+      parameters:
+      - description: Collaborator ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Collaborator deleted successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid ID format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Collaborator not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a collaborator
+      tags:
+      - collaborators
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a collaborator's details by their ID
+      parameters:
+      - description: Collaborator ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Collaborator details
+          schema:
+            $ref: '#/definitions/domain.CollaboratorResponse'
+        "400":
+          description: Invalid ID format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Collaborator not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get collaborator by ID
+      tags:
+      - collaborators
+    put:
+      consumes:
+      - application/json
+      description: Update the details of an existing collaborator
+      parameters:
+      - description: Collaborator ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated collaborator information
+        in: body
+        name: collaborator
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CollaboratorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Collaborator updated successfully
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid request payload or ID format
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Collaborator or Department not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: CPF or RG already exists
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update collaborator details
+      tags:
+      - collaborators
+  /collaborators/list:
+    post:
+      consumes:
+      - application/json
+      description: Retrieve a list of collaborators based on filter criteria and pagination
+        settings
+      parameters:
+      - description: Filter criteria and pagination settings
+        in: body
+        name: filter
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CollaboratorFilter'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of collaborators and total count
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request payload
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List collaborators with filtering and pagination
+      tags:
+      - collaborators
+  /departments:
+    post:
+      consumes:
+      - application/json
+      description: Create a new department with the provided details
+      parameters:
+      - description: Department to create
+        in: body
+        name: department
+        required: true
+        schema:
+          $ref: '#/definitions/domain.DepartmentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: Unprocessable Entity
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new department
+      tags:
+      - departments
+  /departments/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a department by its ID
+      parameters:
+      - description: Department ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Department'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get department by ID
+      tags:
+      - departments
+    put:
+      consumes:
+      - application/json
+      description: Update the details of an existing department
+      parameters:
+      - description: Department ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Department details to update
+        in: body
+        name: department
+        required: true
+        schema:
+          $ref: '#/definitions/domain.DepartmentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: Unprocessable Entity
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update an existing department
+      tags:
+      - departments
+  /departments/list:
+    post:
+      consumes:
+      - application/json
+      description: List departments based on provided filters
+      parameters:
+      - description: Department filter criteria
+        in: body
+        name: filter
+        required: true
+        schema:
+          $ref: '#/definitions/domain.DepartmentFilter'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Department'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List departments
+      tags:
+      - departments
+  /managers/{id}/collaborators:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all collaborators managed by the specified manager
+      parameters:
+      - description: Manager ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get collaborators under a specific manager
+      tags:
+      - managers
+swagger: "2.0"
